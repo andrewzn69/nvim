@@ -33,6 +33,11 @@ in
     withPython3 = true;
     sideloadInitLua = true;
     extraPackages = [ pkgs.gcc ];
+    extraWrapperArgs = [
+      "--set"
+      "SKIP_MASON_INSTALL"
+      "1"
+    ];
   };
 
   home.packages = with pkgs; [
