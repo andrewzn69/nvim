@@ -54,13 +54,18 @@ local TOOLS = {
   'nixfmt',
 }
 
+local function missing_tools()
+  local registry = require('mason-registry')
+  return vim.tbl_filter(function(name)
+    local pkg = registry.get_package(name)
+    return not pkg:is_installed() and not pkg:is_installing()
+  end, TOOLS)
+end
+
 local function install_missing()
   local registry = require('mason-registry')
-  for _, name in ipairs(TOOLS) do
-    local pkg = registry.get_package(name)
-    if not pkg:is_installed() and not pkg:is_installing() then
-      pkg:install()
-    end
+  for _, name in ipairs(missing_tools()) do
+    registry.get_package(name):install()
   end
 end
 
@@ -70,8 +75,18 @@ return {
   lazy = vim.env.SKIP_MASON_INSTALL ~= nil,
   config = function()
     require('mason').setup()
-    if not vim.env.SKIP_MASON_INSTALL then
-      require('mason-registry').refresh(install_missing)
+    if vim.env.SKIP_MASON_INSTALL then
+      return
     end
+    -- without ui MasonInstall blocks, so headless runs quit only after installs finish
+    if #vim.api.nvim_list_uis() == 0 then
+      require('mason-registry').refresh()
+      local missing = missing_tools()
+      if #missing > 0 then
+        vim.cmd('MasonInstall ' .. table.concat(missing, ' '))
+      end
+      return
+    end
+    require('mason-registry').refresh(install_missing)
   end,
 }
