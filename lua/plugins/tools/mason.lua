@@ -67,10 +67,11 @@ end
 return {
   'mason-org/mason.nvim',
   desc = 'package manager for language tools',
-  cond = not vim.env.SKIP_MASON_INSTALL,
-  lazy = false,
+  lazy = vim.env.SKIP_MASON_INSTALL ~= nil,
   config = function()
     require('mason').setup()
-    require('mason-registry').refresh(install_missing)
+    if not vim.env.SKIP_MASON_INSTALL then
+      require('mason-registry').refresh(install_missing)
+    end
   end,
 }
