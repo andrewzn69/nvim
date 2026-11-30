@@ -35,6 +35,7 @@
             pkgs.gcc
             pkgs.tree-sitter
           ];
+          env.SKIP_MASON_INSTALL = "1";
         };
 
         renovate-package-name-overrides = pkgs.mkShellNoCC {
