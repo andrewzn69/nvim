@@ -78,13 +78,8 @@ return {
     if vim.env.SKIP_MASON_INSTALL then
       return
     end
-    -- without ui MasonInstall blocks, so headless runs quit only after installs finish
+    -- headless runs quit before installs finish, so tools install on next start with ui
     if #vim.api.nvim_list_uis() == 0 then
-      require('mason-registry').refresh()
-      local missing = missing_tools()
-      if #missing > 0 then
-        vim.cmd('MasonInstall ' .. table.concat(missing, ' '))
-      end
       return
     end
     require('mason-registry').refresh(install_missing)
