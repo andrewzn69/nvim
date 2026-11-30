@@ -24,7 +24,7 @@ jobs:
       fix: true
 
   autofix:
-    name: Update lazy-lock.json, .renovaterc.jsonc and Lua formatting
+    name: Update lazy-lock.json, .renovaterc.jsonc, README.md and Lua formatting
     needs: stylua
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -58,6 +58,9 @@ jobs:
 
       - name: Update Renovate package name overrides from lazy-lock.json
         run: nvim -l scripts/update-renovate-package-name-overrides.lua
+
+      - name: Update plugin grid in README.md
+        run: nvim -l scripts/update-readme-plugins.lua
 
       - name: Download StyLua patch
         if: needs.stylua.outputs.patch == 'true'
