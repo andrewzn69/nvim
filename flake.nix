@@ -6,7 +6,7 @@
   };
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs, ... }:
     let
       systems = [
         "x86_64-linux"
@@ -18,6 +18,19 @@
     {
       homeModules.default = nixpkgs.lib.modules.importApply ./hm-module.nix { inherit nixpkgs; };
 
+      packages = forAllSystems (pkgs: {
+        default = pkgs.neovim.override {
+          viAlias = true;
+          vimAlias = true;
+          withPython3 = true;
+          withRuby = false;
+          # suffix lets a compiler already on PATH take priority
+          extraMakeWrapperArgs = "--set SKIP_MASON_INSTALL 1 --suffix PATH : ${
+            pkgs.lib.makeBinPath [ pkgs.gcc ]
+          }";
+        };
+      });
+
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = [
@@ -28,14 +41,13 @@
 
         smoke-test = pkgs.mkShellNoCC {
           packages = [
-            pkgs.neovim
+            self.packages.${pkgs.stdenv.hostPlatform.system}.default
             pkgs.git
             # nvim-treeshitter downloads parsers with curl and builds them with C compiler and tree-shitter cli
             pkgs.curl
             pkgs.gcc
             pkgs.tree-sitter
           ];
-          env.SKIP_MASON_INSTALL = "1";
         };
 
         renovate-package-name-overrides = pkgs.mkShellNoCC {
