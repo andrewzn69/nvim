@@ -1,4 +1,4 @@
-{ nixpkgs }:
+{ self, nixpkgs }:
 {
   config,
   lib,
@@ -7,11 +7,13 @@
 }:
 
 let
-  flakePkgs = nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  cfg = config.programs.nvim-config;
+  inherit (pkgs.stdenv.hostPlatform) system;
+  flakePkgs = nixpkgs.legacyPackages.${system};
   restorePlugins = pkgs.writeShellApplication {
     name = "nvim-restore-plugins";
     runtimeInputs = [
-      config.programs.neovim.finalPackage
+      cfg.package
       pkgs.git
     ];
     runtimeEnv = {
@@ -23,78 +25,70 @@ let
 in
 
 {
-  programs.neovim = {
-    enable = true;
-    package = flakePkgs.neovim-unwrapped;
-    defaultEditor = true;
-    viAlias = true;
-    vimAlias = true;
-    withRuby = false;
-    withPython3 = true;
-    sideloadInitLua = true;
-    extraPackages = [ pkgs.gcc ];
-    extraWrapperArgs = [
-      "--set"
-      "SKIP_MASON_INSTALL"
-      "1"
-    ];
+  options.programs.nvim-config.package = lib.mkPackageOption self.packages.${system} "neovim" {
+    default = "default";
+    pkgsText = "nvim.packages.\${pkgs.stdenv.hostPlatform.system}";
   };
 
-  home.packages = with pkgs; [
-    # language servers
-    astro-language-server
-    bash-language-server
-    lua-language-server
-    typescript-language-server
-    vscode-langservers-extracted # css-lsp, html-lsp, json-lsp, eslint-lsp
-    dockerfile-language-server
-    elixir-ls
-    gopls
-    pyright
-    helm-ls
-    hyprls
-    intelephense
-    nixd
-    jinja-lsp
-    prisma-language-server
-    rust-analyzer
-    tailwindcss-language-server
-    terraform-ls
-    texlab
-    tinymist
-    vue-language-server
-    yaml-language-server
-    marksman
-    clang-tools
+  config = {
+    home.packages = with pkgs; [
+      cfg.package
 
-    # formatters
-    black
-    biome
-    isort
-    prettier
-    prettierd
-    phpPackages.php-cs-fixer
-    shellharden
-    shfmt
-    stylelint
-    flakePkgs.stylua
-    yamlfmt
+      # language servers
+      astro-language-server
+      bash-language-server
+      lua-language-server
+      typescript-language-server
+      vscode-langservers-extracted # css-lsp, html-lsp, json-lsp, eslint-lsp
+      dockerfile-language-server
+      elixir-ls
+      gopls
+      pyright
+      helm-ls
+      hyprls
+      intelephense
+      nixd
+      jinja-lsp
+      prisma-language-server
+      rust-analyzer
+      tailwindcss-language-server
+      terraform-ls
+      texlab
+      tinymist
+      vue-language-server
+      yaml-language-server
+      marksman
+      clang-tools
 
-    # treesitter
-    tree-sitter
+      # formatters
+      black
+      biome
+      isort
+      prettier
+      prettierd
+      phpPackages.php-cs-fixer
+      shellharden
+      shfmt
+      stylelint
+      flakePkgs.stylua
+      yamlfmt
 
-    # linters and tools
-    shellcheck
-    markdownlint-cli
-    tflint
-    yamllint
-    bibtex-tidy
-    jq
-    nixfmt
-  ];
+      # treesitter
+      tree-sitter
 
-  xdg.configFile."nvim" = {
-    source = ./.;
-    onChange = "run ${lib.getExe restorePlugins}";
+      # linters and tools
+      shellcheck
+      markdownlint-cli
+      tflint
+      yamllint
+      bibtex-tidy
+      jq
+      nixfmt
+    ];
+
+    xdg.configFile."nvim" = {
+      source = ./.;
+      onChange = "run ${lib.getExe restorePlugins}";
+    };
   };
 }

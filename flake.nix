@@ -16,7 +16,7 @@
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
-      homeModules.default = nixpkgs.lib.modules.importApply ./hm-module.nix { inherit nixpkgs; };
+      homeModules.default = nixpkgs.lib.modules.importApply ./hm-module.nix { inherit self nixpkgs; };
 
       packages = forAllSystems (pkgs: {
         default = pkgs.neovim.override {
